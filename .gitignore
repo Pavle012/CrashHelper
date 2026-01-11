@@ -3,4 +3,3 @@ __pycache__/
 *.pyc
 pastes/
 .venv/
-requirements.txt
