@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pastebin</title>
+    <style>
+        body {
+            background-color: #1a1b1e;
+            color: #e1e3e6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            background-color: #25262b;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            margin: 0;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .editor-container {
+            background-color: #25262b;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        textarea {
+            width: 100%;
+            height: 400px;
+            background-color: #1a1b1e;
+            color: #e1e3e6;
+            border: 1px solid #373a40;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: #339af0;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        button {
+            background-color: #339af0;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: #228be6;
+        }
+
+        button:disabled {
+            background-color: #495057;
+            cursor: not-allowed;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 60px;
+            color: #909296;
+            text-align: center;
+        }
+
+        .feature h3 {
+            color: #e1e3e6;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            color: #909296;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>CrashHelper</h1>
+    </header>
+
+    <div class="container">
+        <div class="editor-container">
+            <textarea id="content" placeholder="Paste your log here or drop a file..."></textarea>
+            <div class="actions">
+                <button id="saveBtn">Save</button>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <h3>Simple</h3>
+                <p>Just paste and fix the crash.</p>
+            </div>
+            <div class="feature">
+                <h3>Free and open-source</h3>
+                <p>Can be hosted locally on your machine.</p>
+            </div>
+            <div class="feature">
+                <h3>Supports Prism Launcher</h3>
+                <p>Upload your crash logs to Prism Launcher and automatically get fixes for them.</p>
+            </div>
+            <div class="feature">
+                <h3>Smart</h3>
+                <p>AI Analysis included. No need to read through the log yourself.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Local Pastebin Service</p>
+    </footer>
+
+    <script>
+        const saveBtn = document.getElementById('saveBtn');
+        const contentArea = document.getElementById('content');
+
+        saveBtn.addEventListener('click', async () => {
+            const content = contentArea.value.trim();
+            if (!content) return;
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Uploading and analyzing...';
+
+            try {
+                const formData = new FormData();
+                formData.append('content', content);
+
+                // We use the existing API endpoint
+                const response = await fetch('/1/log', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = data.url;
+                } else {
+                    alert('Error saving paste: ' + (data.error || 'Unknown error'));
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Save';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to connect to server');
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save';
+            }
+        });
+
+        // Drag and drop support
+        contentArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            contentArea.style.borderColor = '#339af0';
+        });
+
+        contentArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            contentArea.style.borderColor = '#373a40';
+        });
+
+        contentArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            contentArea.style.borderColor = '#373a40';
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    contentArea.value = e.target.result;
+                };
+                reader.readAsText(file);
+            }
+        });
+    </script>
+</body>
+</html>

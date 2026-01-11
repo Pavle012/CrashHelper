@@ -1,0 +1,13 @@
+[Unit]
+Description=CrashHelper Pastebin Server
+After=network.target
+
+[Service]
+User=pavle
+WorkingDirectory=/home/pavle/code/Python/CrashHelper
+ExecStart=/home/pavle/code/Python/CrashHelper/.venv/bin/python3 /home/pavle/code/Python/CrashHelper/pastebin_server.py
+Restart=on-failure
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
